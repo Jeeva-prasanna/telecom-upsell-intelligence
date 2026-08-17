@@ -1,0 +1,2309 @@
+{
+  "model_id": "upsell-lgbm",
+  "model_name": "Telecom Upsell Classifier",
+  "version": "1.1.0",
+  "algorithm": "LightGBM (LGBMClassifier)",
+  "status": "active",
+  "created_by": "training-pipeline",
+  "training_date": "2026-08-16T21:38:30.627386+00:00",
+  "training_duration_seconds": 1.5,
+  "dataset": {
+    "source_file": "final_cleaned_dataset.csv",
+    "raw_rows": 7132,
+    "clean_rows": 7132,
+    "train_rows": 4564,
+    "validation_rows": 1141,
+    "test_rows": 1427,
+    "duplicates_removed": 0,
+    "imputed_columns": {},
+    "quality_score": 100.0
+  },
+  "features": {
+    "count": 30,
+    "columns": [
+      "account_length",
+      "vmail_message",
+      "day_mins",
+      "day_calls",
+      "day_charge",
+      "eve_mins",
+      "eve_calls",
+      "eve_charge",
+      "night_mins",
+      "night_calls",
+      "night_charge",
+      "intl_mins",
+      "intl_calls",
+      "intl_charge",
+      "custserv_calls",
+      "area_code",
+      "international_plan",
+      "voice_mail_plan",
+      "total_mins",
+      "total_calls",
+      "total_charge",
+      "avg_mins_per_call",
+      "intl_usage_ratio",
+      "service_call_ratio",
+      "day_mins_share",
+      "intl_charge_per_call",
+      "vmail_intensity",
+      "charge_per_min",
+      "high_usage_flag",
+      "tenure_years"
+    ],
+    "excluded_for_leakage": {
+      "upsell_score": "Deterministic function of the target rule - direct label leakage.",
+      "upsell_category": "This IS the target label.",
+      "churn": "Outcome field observed after the upsell window; used only as the label of the separate retention model, never as an upsell feature.",
+      "phone_number": "Personal identifier, carries no predictive signal and is PII."
+    }
+  },
+  "label_definition": "RULE FALLBACK: upsell_label = 1 when the rule-based Upsell Category is 'High'.",
+  "upsell_target_type": "rule_reproduction_fallback",
+  "upsell_metrics_valid_for_business_prediction": false,
+  "class_balance": {
+    "high": 1989,
+    "medium": 440,
+    "low": 4703,
+    "positive_rate": 0.2789
+  },
+  "hyperparameters": {
+    "objective": "binary",
+    "boosting_type": "gbdt",
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "max_depth": -1,
+    "min_child_samples": 25,
+    "subsample": 0.9,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.9,
+    "reg_alpha": 0.1,
+    "reg_lambda": 0.1,
+    "n_estimators": 600,
+    "random_state": 42,
+    "n_jobs": -1,
+    "verbose": -1
+  },
+  "metrics": {
+    "validation": {
+      "threshold": 0.5,
+      "n_samples": 1141,
+      "n_positive": 318,
+      "positive_rate": 0.2787,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "pr_auc_baseline": 0.2787,
+      "confusion_matrix": {
+        "tn": 823,
+        "fp": 0,
+        "fn": 0,
+        "tp": 318
+      }
+    },
+    "test": {
+      "threshold": 0.5,
+      "n_samples": 1427,
+      "n_positive": 398,
+      "positive_rate": 0.2789,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "pr_auc_baseline": 0.2789,
+      "confusion_matrix": {
+        "tn": 1029,
+        "fp": 0,
+        "fn": 0,
+        "tp": 398
+      }
+    },
+    "best_f1_threshold": 0.9999,
+    "best_f1_at_threshold": 1.0,
+    "curves": {
+      "roc": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.2864
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.397
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.5653
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.6407
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.6784
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.7437
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.7789
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8216
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8266
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8291
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8392
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8417
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8492
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8518
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8593
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8769
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8819
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8844
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.892
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.902
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9095
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9146
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9171
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9271
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9296
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9347
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9372
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9447
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9623
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9673
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9824
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9874
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9899
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.995
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0019,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0049,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0107,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0117,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0155,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0165,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0243,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0282,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0292,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.034,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.036,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0437,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0457,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0466,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0496,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0573,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0583,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0651,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.069,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0719,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0758,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0797,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0875,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0894,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0933,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.0991,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1098,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1137,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1156,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1215,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1244,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1361,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1409,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1487,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1545,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.1623,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.171,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.2614,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.2682,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.2789,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.2954,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.311,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.3353,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.3508,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.3596,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.448,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.4519,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.4636,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.4888,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.5092,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "pr": [
+        {
+          "recall": 1.0,
+          "precision": 0.2789
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4317
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4417
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4549
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4612
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4633
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5182
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5244
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5357
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5543
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.567
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.581
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5905
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5967
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6934
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7044
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7145
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7223
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.733
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7398
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7567
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.761
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7698
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7728
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7789
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.796
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8057
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8122
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8156
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8292
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8361
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8397
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8432
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8486
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8559
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.869
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8709
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8864
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8924
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8944
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8984
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9066
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9149
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9192
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9299
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9321
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9409
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.959
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9614
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9707
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9731
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9876
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.995
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9975
+        },
+        {
+          "recall": 1.0,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9975,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.995,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9899,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9874,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9824,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9749,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9673,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9648,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9623,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9447,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9372,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9347,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9296,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9271,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9221,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9171,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9146,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9095,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.907,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.9045,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.902,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.897,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.892,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8844,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8819,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8769,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8593,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8518,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8492,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8417,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8392,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8342,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8291,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8266,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8216,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.7789,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.7437,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.6784,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.6407,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.5653,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.397,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.2864,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.0,
+          "precision": 1.0
+        }
+      ]
+    }
+  },
+  "churn_metrics": {
+    "validation": {
+      "threshold": 0.5,
+      "n_samples": 1141,
+      "n_positive": 262,
+      "positive_rate": 0.2296,
+      "accuracy": 0.9036,
+      "precision": 0.7901,
+      "recall": 0.7901,
+      "f1": 0.7901,
+      "roc_auc": 0.9367,
+      "pr_auc": 0.8279,
+      "pr_auc_baseline": 0.2296,
+      "confusion_matrix": {
+        "tn": 824,
+        "fp": 55,
+        "fn": 55,
+        "tp": 207
+      }
+    },
+    "test": {
+      "threshold": 0.5,
+      "n_samples": 1427,
+      "n_positive": 327,
+      "positive_rate": 0.2292,
+      "accuracy": 0.9166,
+      "precision": 0.827,
+      "recall": 0.8043,
+      "f1": 0.8155,
+      "roc_auc": 0.9409,
+      "pr_auc": 0.8473,
+      "pr_auc_baseline": 0.2292,
+      "confusion_matrix": {
+        "tn": 1045,
+        "fp": 55,
+        "fn": 64,
+        "tp": 263
+      }
+    },
+    "best_f1_threshold": 0.3921,
+    "best_f1_at_threshold": 0.8132,
+    "curves": {
+      "roc": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.0122
+        },
+        {
+          "fpr": 0.0009,
+          "tpr": 0.0703
+        },
+        {
+          "fpr": 0.0018,
+          "tpr": 0.1346
+        },
+        {
+          "fpr": 0.0027,
+          "tpr": 0.1437
+        },
+        {
+          "fpr": 0.0045,
+          "tpr": 0.1682
+        },
+        {
+          "fpr": 0.0055,
+          "tpr": 0.2538
+        },
+        {
+          "fpr": 0.0073,
+          "tpr": 0.2599
+        },
+        {
+          "fpr": 0.0082,
+          "tpr": 0.318
+        },
+        {
+          "fpr": 0.0091,
+          "tpr": 0.3364
+        },
+        {
+          "fpr": 0.01,
+          "tpr": 0.367
+        },
+        {
+          "fpr": 0.0109,
+          "tpr": 0.3853
+        },
+        {
+          "fpr": 0.0109,
+          "tpr": 0.3976
+        },
+        {
+          "fpr": 0.0118,
+          "tpr": 0.4098
+        },
+        {
+          "fpr": 0.0127,
+          "tpr": 0.422
+        },
+        {
+          "fpr": 0.0136,
+          "tpr": 0.4648
+        },
+        {
+          "fpr": 0.0145,
+          "tpr": 0.5168
+        },
+        {
+          "fpr": 0.0155,
+          "tpr": 0.5321
+        },
+        {
+          "fpr": 0.0164,
+          "tpr": 0.5719
+        },
+        {
+          "fpr": 0.0173,
+          "tpr": 0.581
+        },
+        {
+          "fpr": 0.0182,
+          "tpr": 0.5872
+        },
+        {
+          "fpr": 0.0191,
+          "tpr": 0.5902
+        },
+        {
+          "fpr": 0.0236,
+          "tpr": 0.5933
+        },
+        {
+          "fpr": 0.0245,
+          "tpr": 0.6147
+        },
+        {
+          "fpr": 0.0255,
+          "tpr": 0.6391
+        },
+        {
+          "fpr": 0.0273,
+          "tpr": 0.6636
+        },
+        {
+          "fpr": 0.0282,
+          "tpr": 0.6728
+        },
+        {
+          "fpr": 0.0291,
+          "tpr": 0.685
+        },
+        {
+          "fpr": 0.0318,
+          "tpr": 0.6942
+        },
+        {
+          "fpr": 0.0336,
+          "tpr": 0.7003
+        },
+        {
+          "fpr": 0.0364,
+          "tpr": 0.7278
+        },
+        {
+          "fpr": 0.0373,
+          "tpr": 0.7309
+        },
+        {
+          "fpr": 0.0391,
+          "tpr": 0.7339
+        },
+        {
+          "fpr": 0.04,
+          "tpr": 0.737
+        },
+        {
+          "fpr": 0.0409,
+          "tpr": 0.7615
+        },
+        {
+          "fpr": 0.0418,
+          "tpr": 0.7645
+        },
+        {
+          "fpr": 0.0427,
+          "tpr": 0.7676
+        },
+        {
+          "fpr": 0.0436,
+          "tpr": 0.7706
+        },
+        {
+          "fpr": 0.0445,
+          "tpr": 0.7829
+        },
+        {
+          "fpr": 0.0455,
+          "tpr": 0.7951
+        },
+        {
+          "fpr": 0.0473,
+          "tpr": 0.7982
+        },
+        {
+          "fpr": 0.0482,
+          "tpr": 0.8012
+        },
+        {
+          "fpr": 0.05,
+          "tpr": 0.8043
+        },
+        {
+          "fpr": 0.0545,
+          "tpr": 0.8073
+        },
+        {
+          "fpr": 0.0555,
+          "tpr": 0.8135
+        },
+        {
+          "fpr": 0.0564,
+          "tpr": 0.8226
+        },
+        {
+          "fpr": 0.0645,
+          "tpr": 0.841
+        },
+        {
+          "fpr": 0.0673,
+          "tpr": 0.844
+        },
+        {
+          "fpr": 0.0718,
+          "tpr": 0.8471
+        },
+        {
+          "fpr": 0.0745,
+          "tpr": 0.8502
+        },
+        {
+          "fpr": 0.0764,
+          "tpr": 0.8563
+        },
+        {
+          "fpr": 0.0773,
+          "tpr": 0.8593
+        },
+        {
+          "fpr": 0.0791,
+          "tpr": 0.8624
+        },
+        {
+          "fpr": 0.0818,
+          "tpr": 0.8685
+        },
+        {
+          "fpr": 0.0845,
+          "tpr": 0.8685
+        },
+        {
+          "fpr": 0.0864,
+          "tpr": 0.8746
+        },
+        {
+          "fpr": 0.0891,
+          "tpr": 0.8746
+        },
+        {
+          "fpr": 0.0918,
+          "tpr": 0.8838
+        },
+        {
+          "fpr": 0.1,
+          "tpr": 0.8869
+        },
+        {
+          "fpr": 0.1009,
+          "tpr": 0.893
+        },
+        {
+          "fpr": 0.1109,
+          "tpr": 0.896
+        },
+        {
+          "fpr": 0.12,
+          "tpr": 0.8991
+        },
+        {
+          "fpr": 0.1209,
+          "tpr": 0.9021
+        },
+        {
+          "fpr": 0.1291,
+          "tpr": 0.9021
+        },
+        {
+          "fpr": 0.1327,
+          "tpr": 0.9052
+        },
+        {
+          "fpr": 0.1391,
+          "tpr": 0.9052
+        },
+        {
+          "fpr": 0.14,
+          "tpr": 0.9083
+        },
+        {
+          "fpr": 0.1436,
+          "tpr": 0.9113
+        },
+        {
+          "fpr": 0.1473,
+          "tpr": 0.9113
+        },
+        {
+          "fpr": 0.1564,
+          "tpr": 0.9144
+        },
+        {
+          "fpr": 0.1582,
+          "tpr": 0.9174
+        },
+        {
+          "fpr": 0.1682,
+          "tpr": 0.9205
+        },
+        {
+          "fpr": 0.19,
+          "tpr": 0.9297
+        },
+        {
+          "fpr": 0.2064,
+          "tpr": 0.9327
+        },
+        {
+          "fpr": 0.2236,
+          "tpr": 0.9358
+        },
+        {
+          "fpr": 0.2409,
+          "tpr": 0.9388
+        },
+        {
+          "fpr": 0.2618,
+          "tpr": 0.9419
+        },
+        {
+          "fpr": 0.2791,
+          "tpr": 0.9419
+        },
+        {
+          "fpr": 0.3018,
+          "tpr": 0.9419
+        },
+        {
+          "fpr": 0.3091,
+          "tpr": 0.945
+        },
+        {
+          "fpr": 0.3555,
+          "tpr": 0.945
+        },
+        {
+          "fpr": 0.3736,
+          "tpr": 0.948
+        },
+        {
+          "fpr": 0.3791,
+          "tpr": 0.948
+        },
+        {
+          "fpr": 0.3891,
+          "tpr": 0.9511
+        },
+        {
+          "fpr": 0.3945,
+          "tpr": 0.9511
+        },
+        {
+          "fpr": 0.4136,
+          "tpr": 0.9541
+        },
+        {
+          "fpr": 0.4382,
+          "tpr": 0.9541
+        },
+        {
+          "fpr": 0.4782,
+          "tpr": 0.9572
+        },
+        {
+          "fpr": 0.4809,
+          "tpr": 0.9602
+        },
+        {
+          "fpr": 0.4836,
+          "tpr": 0.9633
+        },
+        {
+          "fpr": 0.5091,
+          "tpr": 0.9664
+        },
+        {
+          "fpr": 0.5191,
+          "tpr": 0.9694
+        },
+        {
+          "fpr": 0.5218,
+          "tpr": 0.9694
+        },
+        {
+          "fpr": 0.5364,
+          "tpr": 0.9725
+        },
+        {
+          "fpr": 0.5455,
+          "tpr": 0.9725
+        },
+        {
+          "fpr": 0.5591,
+          "tpr": 0.9755
+        },
+        {
+          "fpr": 0.5618,
+          "tpr": 0.9755
+        },
+        {
+          "fpr": 0.5745,
+          "tpr": 0.9755
+        },
+        {
+          "fpr": 0.6073,
+          "tpr": 0.9786
+        },
+        {
+          "fpr": 0.6118,
+          "tpr": 0.9786
+        },
+        {
+          "fpr": 0.6482,
+          "tpr": 0.9817
+        },
+        {
+          "fpr": 0.6609,
+          "tpr": 0.9817
+        },
+        {
+          "fpr": 0.6727,
+          "tpr": 0.9847
+        },
+        {
+          "fpr": 0.7,
+          "tpr": 0.9878
+        },
+        {
+          "fpr": 0.7082,
+          "tpr": 0.9878
+        },
+        {
+          "fpr": 0.7155,
+          "tpr": 0.9908
+        },
+        {
+          "fpr": 0.7182,
+          "tpr": 0.9939
+        },
+        {
+          "fpr": 0.7609,
+          "tpr": 0.9939
+        },
+        {
+          "fpr": 0.7782,
+          "tpr": 0.9939
+        },
+        {
+          "fpr": 0.7818,
+          "tpr": 0.9939
+        },
+        {
+          "fpr": 0.7909,
+          "tpr": 0.9969
+        },
+        {
+          "fpr": 0.8436,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.8564,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.8845,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9273,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9455,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9555,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9836,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9909,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "pr": [
+        {
+          "recall": 1.0,
+          "precision": 0.2292
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2313
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2334
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2353
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2373
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2399
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2419
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2442
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2464
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2485
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2508
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2537
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2559
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2587
+        },
+        {
+          "recall": 0.9969,
+          "precision": 0.2604
+        },
+        {
+          "recall": 0.9969,
+          "precision": 0.2627
+        },
+        {
+          "recall": 0.9969,
+          "precision": 0.2653
+        },
+        {
+          "recall": 0.9969,
+          "precision": 0.2679
+        },
+        {
+          "recall": 0.9969,
+          "precision": 0.2703
+        },
+        {
+          "recall": 0.9939,
+          "precision": 0.2722
+        },
+        {
+          "recall": 0.9939,
+          "precision": 0.2752
+        },
+        {
+          "recall": 0.9939,
+          "precision": 0.278
+        },
+        {
+          "recall": 0.9939,
+          "precision": 0.2811
+        },
+        {
+          "recall": 0.9939,
+          "precision": 0.2841
+        },
+        {
+          "recall": 0.9939,
+          "precision": 0.2868
+        },
+        {
+          "recall": 0.9939,
+          "precision": 0.2899
+        },
+        {
+          "recall": 0.9878,
+          "precision": 0.2913
+        },
+        {
+          "recall": 0.9878,
+          "precision": 0.2944
+        },
+        {
+          "recall": 0.9847,
+          "precision": 0.2968
+        },
+        {
+          "recall": 0.9847,
+          "precision": 0.3001
+        },
+        {
+          "recall": 0.9847,
+          "precision": 0.3032
+        },
+        {
+          "recall": 0.9817,
+          "precision": 0.3057
+        },
+        {
+          "recall": 0.9817,
+          "precision": 0.3092
+        },
+        {
+          "recall": 0.9786,
+          "precision": 0.3119
+        },
+        {
+          "recall": 0.9786,
+          "precision": 0.3156
+        },
+        {
+          "recall": 0.9786,
+          "precision": 0.319
+        },
+        {
+          "recall": 0.9786,
+          "precision": 0.3232
+        },
+        {
+          "recall": 0.9755,
+          "precision": 0.3262
+        },
+        {
+          "recall": 0.9755,
+          "precision": 0.3299
+        },
+        {
+          "recall": 0.9755,
+          "precision": 0.334
+        },
+        {
+          "recall": 0.9755,
+          "precision": 0.3386
+        },
+        {
+          "recall": 0.9725,
+          "precision": 0.3419
+        },
+        {
+          "recall": 0.9725,
+          "precision": 0.3464
+        },
+        {
+          "recall": 0.9694,
+          "precision": 0.3503
+        },
+        {
+          "recall": 0.9694,
+          "precision": 0.3546
+        },
+        {
+          "recall": 0.9664,
+          "precision": 0.3587
+        },
+        {
+          "recall": 0.9633,
+          "precision": 0.3625
+        },
+        {
+          "recall": 0.9633,
+          "precision": 0.3671
+        },
+        {
+          "recall": 0.9633,
+          "precision": 0.3728
+        },
+        {
+          "recall": 0.9572,
+          "precision": 0.3758
+        },
+        {
+          "recall": 0.9572,
+          "precision": 0.3808
+        },
+        {
+          "recall": 0.9572,
+          "precision": 0.3864
+        },
+        {
+          "recall": 0.9572,
+          "precision": 0.3922
+        },
+        {
+          "recall": 0.9541,
+          "precision": 0.3964
+        },
+        {
+          "recall": 0.9541,
+          "precision": 0.4026
+        },
+        {
+          "recall": 0.9541,
+          "precision": 0.4094
+        },
+        {
+          "recall": 0.9541,
+          "precision": 0.4154
+        },
+        {
+          "recall": 0.9511,
+          "precision": 0.4214
+        },
+        {
+          "recall": 0.948,
+          "precision": 0.427
+        },
+        {
+          "recall": 0.948,
+          "precision": 0.4342
+        },
+        {
+          "recall": 0.948,
+          "precision": 0.4416
+        },
+        {
+          "recall": 0.945,
+          "precision": 0.4472
+        },
+        {
+          "recall": 0.945,
+          "precision": 0.4551
+        },
+        {
+          "recall": 0.945,
+          "precision": 0.4633
+        },
+        {
+          "recall": 0.945,
+          "precision": 0.471
+        },
+        {
+          "recall": 0.945,
+          "precision": 0.4806
+        },
+        {
+          "recall": 0.9419,
+          "precision": 0.4881
+        },
+        {
+          "recall": 0.9419,
+          "precision": 0.4968
+        },
+        {
+          "recall": 0.9419,
+          "precision": 0.5074
+        },
+        {
+          "recall": 0.9419,
+          "precision": 0.5194
+        },
+        {
+          "recall": 0.9419,
+          "precision": 0.5292
+        },
+        {
+          "recall": 0.9388,
+          "precision": 0.5386
+        },
+        {
+          "recall": 0.9388,
+          "precision": 0.5502
+        },
+        {
+          "recall": 0.9358,
+          "precision": 0.5594
+        },
+        {
+          "recall": 0.9358,
+          "precision": 0.572
+        },
+        {
+          "recall": 0.9327,
+          "precision": 0.5832
+        },
+        {
+          "recall": 0.9297,
+          "precision": 0.5938
+        },
+        {
+          "recall": 0.9297,
+          "precision": 0.608
+        },
+        {
+          "recall": 0.9266,
+          "precision": 0.6209
+        },
+        {
+          "recall": 0.9205,
+          "precision": 0.631
+        },
+        {
+          "recall": 0.9144,
+          "precision": 0.643
+        },
+        {
+          "recall": 0.9083,
+          "precision": 0.6585
+        },
+        {
+          "recall": 0.9052,
+          "precision": 0.6743
+        },
+        {
+          "recall": 0.8991,
+          "precision": 0.6901
+        },
+        {
+          "recall": 0.893,
+          "precision": 0.7053
+        },
+        {
+          "recall": 0.8899,
+          "precision": 0.7239
+        },
+        {
+          "recall": 0.8838,
+          "precision": 0.741
+        },
+        {
+          "recall": 0.8685,
+          "precision": 0.7573
+        },
+        {
+          "recall": 0.8563,
+          "precision": 0.7692
+        },
+        {
+          "recall": 0.844,
+          "precision": 0.7841
+        },
+        {
+          "recall": 0.8257,
+          "precision": 0.7918
+        },
+        {
+          "recall": 0.8165,
+          "precision": 0.8116
+        },
+        {
+          "recall": 0.8012,
+          "precision": 0.8265
+        },
+        {
+          "recall": 0.7829,
+          "precision": 0.8366
+        },
+        {
+          "recall": 0.7615,
+          "precision": 0.8469
+        },
+        {
+          "recall": 0.7309,
+          "precision": 0.8475
+        },
+        {
+          "recall": 0.7125,
+          "precision": 0.8598
+        },
+        {
+          "recall": 0.6942,
+          "precision": 0.8764
+        },
+        {
+          "recall": 0.6636,
+          "precision": 0.8785
+        },
+        {
+          "recall": 0.6391,
+          "precision": 0.8856
+        },
+        {
+          "recall": 0.6055,
+          "precision": 0.8839
+        },
+        {
+          "recall": 0.5841,
+          "precision": 0.9052
+        },
+        {
+          "recall": 0.5566,
+          "precision": 0.91
+        },
+        {
+          "recall": 0.5229,
+          "precision": 0.9096
+        },
+        {
+          "recall": 0.4893,
+          "precision": 0.9091
+        },
+        {
+          "recall": 0.4587,
+          "precision": 0.9091
+        },
+        {
+          "recall": 0.422,
+          "precision": 0.902
+        },
+        {
+          "recall": 0.3945,
+          "precision": 0.9149
+        },
+        {
+          "recall": 0.3609,
+          "precision": 0.9147
+        },
+        {
+          "recall": 0.3272,
+          "precision": 0.9145
+        },
+        {
+          "recall": 0.2936,
+          "precision": 0.9143
+        },
+        {
+          "recall": 0.2599,
+          "precision": 0.9043
+        },
+        {
+          "recall": 0.2324,
+          "precision": 0.9268
+        },
+        {
+          "recall": 0.1957,
+          "precision": 0.9143
+        },
+        {
+          "recall": 0.1651,
+          "precision": 0.9153
+        },
+        {
+          "recall": 0.1346,
+          "precision": 0.9362
+        },
+        {
+          "recall": 0.1009,
+          "precision": 0.9429
+        },
+        {
+          "recall": 0.0703,
+          "precision": 0.9583
+        },
+        {
+          "recall": 0.0336,
+          "precision": 0.9167
+        },
+        {
+          "recall": 0.0,
+          "precision": 1.0
+        }
+      ]
+    }
+  },
+  "ablation": {
+    "features_used": [
+      "account_length",
+      "day_calls",
+      "eve_calls",
+      "night_calls",
+      "intl_calls",
+      "area_code",
+      "international_plan",
+      "total_calls",
+      "intl_usage_ratio",
+      "service_call_ratio",
+      "intl_charge_per_call",
+      "tenure_years"
+    ],
+    "n_features": 12,
+    "pr_auc": 0.8586,
+    "roc_auc": 0.9098,
+    "f1": 0.7836
+  },
+  "shap_summary": [
+    {
+      "feature": "high_usage_flag",
+      "label": "High Usage Flag",
+      "importance": 7.36872,
+      "weight": 100.0
+    },
+    {
+      "feature": "total_mins",
+      "label": "Total Monthly Usage",
+      "importance": 0.46372,
+      "weight": 6.3
+    },
+    {
+      "feature": "day_mins",
+      "label": "Daytime Usage",
+      "importance": 0.06027,
+      "weight": 0.8
+    },
+    {
+      "feature": "night_mins",
+      "label": "Night Usage",
+      "importance": 0.03456,
+      "weight": 0.5
+    },
+    {
+      "feature": "eve_mins",
+      "label": "Evening Usage",
+      "importance": 0.03277,
+      "weight": 0.4
+    },
+    {
+      "feature": "day_mins_share",
+      "label": "Day Mins Share",
+      "importance": 0.00124,
+      "weight": 0.0
+    },
+    {
+      "feature": "eve_charge",
+      "label": "Evening Spend",
+      "importance": 0.00081,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_charge",
+      "label": "International Spend",
+      "importance": 0.00067,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_mins",
+      "label": "International Usage",
+      "importance": 0.00039,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_usage_ratio",
+      "label": "Share of International Calling",
+      "importance": 0.00029,
+      "weight": 0.0
+    },
+    {
+      "feature": "account_length",
+      "label": "Customer Tenure",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "vmail_message",
+      "label": "Voicemail Activity",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "day_calls",
+      "label": "Daytime Call Volume",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "day_charge",
+      "label": "Daytime Spend",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "eve_calls",
+      "label": "Evening Call Volume",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "night_calls",
+      "label": "Night Call Volume",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "night_charge",
+      "label": "Night Spend",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_calls",
+      "label": "International Call Volume",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "custserv_calls",
+      "label": "Service Complaints",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "area_code",
+      "label": "Region",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "international_plan",
+      "label": "International Plan",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "voice_mail_plan",
+      "label": "Voicemail Plan",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "total_calls",
+      "label": "Total Call Volume",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "total_charge",
+      "label": "Total Monthly Spend",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "avg_mins_per_call",
+      "label": "Average Call Length",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "service_call_ratio",
+      "label": "Complaint Rate",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_charge_per_call",
+      "label": "Intl Charge Per Call",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "vmail_intensity",
+      "label": "Vmail Intensity",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "charge_per_min",
+      "label": "Charge Per Min",
+      "importance": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "tenure_years",
+      "label": "Tenure Years",
+      "importance": 0.0,
+      "weight": 0.0
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "high_usage_flag",
+      "gain": 48243.08,
+      "weight": 100.0
+    },
+    {
+      "feature": "total_mins",
+      "gain": 954.18,
+      "weight": 2.0
+    },
+    {
+      "feature": "day_mins",
+      "gain": 310.61,
+      "weight": 0.6
+    },
+    {
+      "feature": "eve_mins",
+      "gain": 138.04,
+      "weight": 0.3
+    },
+    {
+      "feature": "night_mins",
+      "gain": 124.59,
+      "weight": 0.3
+    },
+    {
+      "feature": "eve_charge",
+      "gain": 2.98,
+      "weight": 0.0
+    },
+    {
+      "feature": "day_mins_share",
+      "gain": 2.83,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_mins",
+      "gain": 1.75,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_charge",
+      "gain": 1.61,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_usage_ratio",
+      "gain": 0.4,
+      "weight": 0.0
+    },
+    {
+      "feature": "account_length",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "vmail_message",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "day_calls",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "day_charge",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "eve_calls",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "night_calls",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "night_charge",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_calls",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "custserv_calls",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "area_code",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "international_plan",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "voice_mail_plan",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "total_calls",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "total_charge",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "avg_mins_per_call",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "service_call_ratio",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "intl_charge_per_call",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "vmail_intensity",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "charge_per_min",
+      "gain": 0.0,
+      "weight": 0.0
+    },
+    {
+      "feature": "tenure_years",
+      "gain": 0.0,
+      "weight": 0.0
+    }
+  ],
+  "business_rules": {
+    "opportunity_weights": {
+      "model_probability": 0.4,
+      "customer_value": 0.2,
+      "engagement": 0.15,
+      "product_affinity": 0.15,
+      "business_priority": 0.1
+    },
+    "priority_thresholds": {
+      "high": 75,
+      "medium": 45
+    },
+    "confidence_thresholds": {
+      "high": 0.8,
+      "medium": 0.6
+    },
+    "retention_penalty": {
+      "high": 25.0,
+      "medium": 10.0,
+      "low": 0.0
+    },
+    "retention_rules": {
+      "custserv_high": 4,
+      "custserv_medium": 3,
+      "churn_prob_high": 0.5,
+      "churn_prob_medium": 0.3,
+      "intl_plan_heavy_charge": 3.5
+    },
+    "contact_fatigue": {
+      "cooldown_days_default": 7,
+      "cooldown_days_after_reject": 30,
+      "cooldown_days_after_not_reachable": 3,
+      "cooldown_days_after_callback": 2,
+      "max_contacts_per_quarter": 4
+    },
+    "upsell_rule": {
+      "mins_bands": [
+        [
+          715,
+          80
+        ],
+        [
+          600,
+          35
+        ],
+        [
+          500,
+          25
+        ]
+      ],
+      "base_floor": 10,
+      "vmail_bonus": 20,
+      "vmail_min_messages": 30,
+      "custserv_penalty_threshold": 4,
+      "custserv_capped_score": 75,
+      "custserv_applies_at_or_above": 80,
+      "category_high": 75,
+      "category_medium": 45
+    },
+    "value_reference": {
+      "charge_p10": 45.0,
+      "charge_p90": 75.0,
+      "tenure_p10": 45.0,
+      "tenure_p90": 185.0,
+      "calls_p10": 200.0,
+      "calls_p90": 315.0,
+      "mins_p10": 520.0,
+      "mins_p90": 780.0
+    }
+  },
+  "honesty_note": "No observed offer-acceptance target was supplied. The upsell model is a rule-reproduction fallback, so its metrics must not be interpreted as real-world acceptance prediction quality. Supply accepted_upsell (0/1) to train a valid upsell model."
+}

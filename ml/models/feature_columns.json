@@ -1,0 +1,46 @@
+{
+  "feature_columns": [
+    "account_length",
+    "vmail_message",
+    "day_mins",
+    "day_calls",
+    "day_charge",
+    "eve_mins",
+    "eve_calls",
+    "eve_charge",
+    "night_mins",
+    "night_calls",
+    "night_charge",
+    "intl_mins",
+    "intl_calls",
+    "intl_charge",
+    "custserv_calls",
+    "area_code",
+    "international_plan",
+    "voice_mail_plan",
+    "total_mins",
+    "total_calls",
+    "total_charge",
+    "avg_mins_per_call",
+    "intl_usage_ratio",
+    "service_call_ratio",
+    "day_mins_share",
+    "intl_charge_per_call",
+    "vmail_intensity",
+    "charge_per_min",
+    "high_usage_flag",
+    "tenure_years"
+  ],
+  "categorical_features": [
+    "area_code",
+    "international_plan",
+    "voice_mail_plan",
+    "high_usage_flag"
+  ],
+  "excluded_for_leakage": {
+    "upsell_score": "Deterministic function of the target rule - direct label leakage.",
+    "upsell_category": "This IS the target label.",
+    "churn": "Outcome field observed after the upsell window; used only as the label of the separate retention model, never as an upsell feature.",
+    "phone_number": "Personal identifier, carries no predictive signal and is PII."
+  }
+}

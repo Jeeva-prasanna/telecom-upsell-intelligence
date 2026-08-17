@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-slate-50 text-slate-900 font-sans; }
+  /* Keep numeric fields keyboard-editable without browser increment controls. */
+  input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  /* Hide native scrollbars and their arrow buttons; scrolling remains available. */
+  * { scrollbar-width: none; }
+  ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  /* Visible focus for keyboard users - never remove the outline outright. */
+  :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2; }
+}
+
+@layer components {
+  .card { @apply bg-white border border-slate-200 rounded-lg shadow-card; }
+  .card-pad { @apply p-4 sm:p-5; }
+  .card-title { @apply text-sm font-semibold text-slate-900; }
+  .card-sub { @apply text-xs text-slate-500 mt-0.5; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium
+           px-3.5 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary { @apply btn bg-brand-500 text-white hover:bg-brand-600; }
+  .btn-secondary { @apply btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50; }
+  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
+  .btn-sm { @apply px-2.5 py-1.5 text-xs; }
+
+  .input {
+    @apply w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900
+           placeholder:text-slate-400 focus:border-brand-500 focus:ring-1 focus:ring-brand-500
+           disabled:bg-slate-100;
+  }
+  .input-error { @apply border-red-400 focus:border-red-500 focus:ring-red-500; }
+  .label { @apply block text-xs font-medium text-slate-700 mb-1; }
+  .help { @apply mt-1 text-xs text-slate-500; }
+  .error-text { @apply mt-1 text-xs text-red-600; }
+
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+
+  .table-wrap { @apply overflow-x-auto -mx-4 sm:mx-0; }
+  .tbl { @apply min-w-full text-sm; }
+  .tbl thead th {
+    @apply bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide
+           text-slate-500 px-3 py-2.5 border-b border-slate-200 whitespace-nowrap;
+  }
+  .tbl tbody td { @apply px-3 py-2.5 border-b border-slate-100 align-middle; }
+  .tbl tbody tr:hover { @apply bg-slate-50; }
+
+  .skeleton { @apply animate-pulse bg-slate-200 rounded; }
+  .link { @apply text-brand-600 hover:text-brand-700 hover:underline; }
+}

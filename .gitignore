@@ -1,0 +1,16 @@
+backend/.env
+backend/.venv/
+backend/__pycache__/
+backend/storage/uploads/*
+backend/storage/results/*
+!backend/storage/uploads/.gitkeep
+!backend/storage/results/.gitkeep
+frontend/node_modules/
+frontend/dist/
+*.db
+*.db-shm
+*.db-wal
+*.log
+.env
+.venv/
+__pycache__/
