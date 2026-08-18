@@ -22,6 +22,23 @@ VALID_RANGES = {
     "voice_mail_plan": (0, 1),
 }
 
+# The customer table stores usage counters accumulated across uploads.  Those
+# totals must remain non-negative, but single-file upper bounds (for example
+# 500 day minutes) do not apply after several billing periods are combined.
+# State fields retain their natural bounds.
+CUMULATIVE_VALID_RANGES = {
+    "account_length": (0, None),
+    "vmail_message": (0, None),
+    "day_mins": (0, None), "day_calls": (0, None), "day_charge": (0, None),
+    "eve_mins": (0, None), "eve_calls": (0, None), "eve_charge": (0, None),
+    "night_mins": (0, None), "night_calls": (0, None), "night_charge": (0, None),
+    "intl_mins": (0, None), "intl_calls": (0, None), "intl_charge": (0, None),
+    "custserv_calls": (0, None),
+    "area_code": (100, 999),
+    "international_plan": (0, 1),
+    "voice_mail_plan": (0, 1),
+}
+
 _REQUIRED_SNAKE = [c.lower().replace(" ", "_") for c in REQUIRED_COLUMNS]
 _SNAKE_TO_HUMAN = dict(zip(_REQUIRED_SNAKE, REQUIRED_COLUMNS))
 
@@ -33,12 +50,16 @@ def check_columns(df: pd.DataFrame) -> tuple[bool, list[str]]:
     return (len(missing) == 0), missing
 
 
-def profile_dataset(df: pd.DataFrame) -> dict:
+def profile_dataset(
+    df: pd.DataFrame,
+    valid_ranges: dict[str, tuple[float, float | None]] | None = None,
+) -> dict:
     """
     Build a full data-quality report used by both the Bulk Upload summary and
     the Data Quality page. Never mutates the input.
     """
     d = normalise_columns(df)
+    ranges = VALID_RANGES if valid_ranges is None else valid_ranges
     total = int(len(d))
     ok, missing_cols = check_columns(df)
 
@@ -55,14 +76,18 @@ def profile_dataset(df: pd.DataFrame) -> dict:
 
     # --- invalid / out-of-range values ---
     invalid_by_col = {}
-    for c, (lo, hi) in VALID_RANGES.items():
+    for c, (lo, hi) in ranges.items():
         if c in d.columns:
             s = pd.to_numeric(d[c], errors="coerce")
-            n = int(((s < lo) | (s > hi)).sum())
+            outside = s < lo
+            if hi is not None:
+                outside |= s > hi
+            n = int(outside.sum())
             if n:
+                expected = f">= {lo}" if hi is None else f"{lo} - {hi}"
                 invalid_by_col[c] = {
                     "count": n, "percent": round(100 * n / total, 2) if total else 0.0,
-                    "expected_range": f"{lo} - {hi}",
+                    "expected_range": expected,
                 }
     invalid_total = sum(v["count"] for v in invalid_by_col.values())
 
@@ -84,9 +109,12 @@ def profile_dataset(df: pd.DataFrame) -> dict:
         if c in d.columns:
             s = pd.to_numeric(d[c], errors="coerce")
             bad_rows |= set(d.index[s.isna()])
-            if c in VALID_RANGES:
-                lo, hi = VALID_RANGES[c]
-                bad_rows |= set(d.index[(s < lo) | (s > hi)])
+            if c in ranges:
+                lo, hi = ranges[c]
+                outside = s < lo
+                if hi is not None:
+                    outside |= s > hi
+                bad_rows |= set(d.index[outside])
     valid_records = total - len(bad_rows)
 
     # --- 0-100 quality score ---

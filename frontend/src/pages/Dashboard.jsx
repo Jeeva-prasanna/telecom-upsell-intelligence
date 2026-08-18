@@ -78,7 +78,6 @@ export default function Dashboard() {
                  loading={summary.loading} to="/explorer" />
         <KpiCard label="Upsell opportunities" value={s?.upsell_opportunities} icon={TrendingUp}
                  tone="brand" loading={summary.loading}
-                 sub={s ? `${pct(s.upsell_opportunities / (s.total_customers || 1), 1)} of book` : null}
                  to="/explorer?priority=High" />
         <KpiCard label="High priority" value={s?.high_priority} icon={Target} tone="brand"
                  loading={summary.loading} to="/outreach?priority=High" />

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, CheckCircle2, Info, Loader2, RefreshCw } from 'lucide-react'
 import {
-  ConfusionMatrix, CurveChart, HorizontalBarChart,
+  ConfusionMatrix, CurveChart,
 } from '../components/charts'
 import { Card, ErrorState, Loading, PageHeader, Toast, useToast } from '../components/ui'
 import { useApi } from '../hooks/useApi'
@@ -195,24 +195,6 @@ export default function ModelPerformance() {
             xLabel="Recall" yLabel="Precision"
             name={`PR (AP ${test.pr_auc ?? '—'})`}
             baseline={test.pr_auc_baseline}
-          />
-        </Card>
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card title="SHAP summary" subtitle="Average impact of each factor across all customers">
-          <HorizontalBarChart
-            data={(m.shap_summary || []).slice(0, 12).map((r) => ({
-              name: r.label, value: Number((r.importance).toFixed(4)),
-            }))}
-          />
-        </Card>
-
-        <Card title="Feature importance" subtitle="LightGBM split gain">
-          <HorizontalBarChart
-            data={(m.feature_importance || []).slice(0, 12).map((r) => ({
-              name: r.feature.replace(/_/g, ' '), value: Math.round(r.gain),
-            }))}
           />
         </Card>
       </div>

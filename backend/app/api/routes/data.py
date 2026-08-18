@@ -26,7 +26,11 @@ from app.tasks import process_bulk_upload
 from app.ml.predictor import get_predictor
 from app.api.routes.predict import _persist
 from app.services.phone_identity import mask_phone, normalize_phone, phone_lookup_hash
-from ml.preprocessing.validation import clean_dataset, profile_dataset
+from ml.preprocessing.validation import (
+    CUMULATIVE_VALID_RANGES,
+    clean_dataset,
+    profile_dataset,
+)
 
 router = APIRouter(prefix="/data", tags=["data"])
 
@@ -47,7 +51,6 @@ _IDENTITY_FIELDS = (
 # names in one place so duplicate rows inside an upload and rows already in the
 # database follow exactly the same business rule.
 ADDITIVE_CUSTOMER_FIELDS = (
-    "account_length", "vmail_message",
     "day_mins", "day_calls", "day_charge",
     "eve_mins", "eve_calls", "eve_charge",
     "night_mins", "night_calls", "night_charge",
@@ -55,7 +58,8 @@ ADDITIVE_CUSTOMER_FIELDS = (
 )
 
 LATEST_CUSTOMER_FIELDS = (
-    "area_code", "international_plan", "voice_mail_plan", "churn",
+    "account_length", "area_code", "international_plan", "voice_mail_plan",
+    "vmail_message", "churn",
 )
 
 
@@ -468,7 +472,9 @@ def data_quality(db: Session = Depends(get_db),
         "Voice Mail Plan": c.voice_mail_plan, "customer_id": c.customer_id,
     } for c in rows])
 
-    live = profile_dataset(frame)
+    # Stored usage is cumulative across uploads, so validate it as cumulative
+    # data. Upload previews still use the stricter per-file VALID_RANGES.
+    live = profile_dataset(frame, valid_ranges=CUMULATIVE_VALID_RANGES)
     history = (db.query(DataQualityReport)
                .order_by(DataQualityReport.created_at.desc()).limit(10).all())
     uploads = db.query(DataUpload).order_by(DataUpload.created_at.desc()).limit(10).all()

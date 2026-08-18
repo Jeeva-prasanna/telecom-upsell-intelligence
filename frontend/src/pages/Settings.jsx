@@ -267,18 +267,16 @@ function Audit() {
 
 /* ------------------------------------------------------------------- page */
 export default function Settings() {
-  const [tab, setTab] = useState('rules')
-  const rules = useApi(endpoints.rules, [])
+  const [tab, setTab] = useState('users')
 
   const tabs = [
-    { key: 'rules', label: 'Scoring rules' },
     { key: 'users', label: 'Users & roles' },
     { key: 'audit', label: 'Audit log' },
   ]
 
   return (
     <div>
-      <PageHeader title="Settings" subtitle="Scoring configuration, user management and the audit trail." />
+      <PageHeader title="Settings" subtitle="User management and the audit trail." />
 
       <div className="mb-4 flex gap-1 border-b border-slate-200 overflow-x-auto" role="tablist">
         {tabs.map(({ key, label }) => (
@@ -291,36 +289,6 @@ export default function Settings() {
           </button>
         ))}
       </div>
-
-      {tab === 'rules' && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card title="Opportunity score weights" subtitle="Configurable in the backend, applied immediately">
-            {rules.loading ? <Loading /> :
-             rules.error ? <ErrorState message={rules.error} onRetry={rules.refetch} /> :
-             <WeightEditor rules={rules.data?.rules} onSaved={rules.refetch} />}
-          </Card>
-
-          <Card title="All business rules" subtitle="Read-only view of every tunable value">
-            {rules.loading ? <Loading /> : (
-              <div className="space-y-3 max-h-[32rem] overflow-y-auto">
-                {(rules.data?.rules || []).map((rule) => (
-                  <details key={rule.key} className="rounded-md border border-slate-200">
-                    <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-slate-800">
-                      {rule.key.replace(/_/g, ' ')}
-                    </summary>
-                    <div className="px-3 pb-3">
-                      <p className="text-xs text-slate-500 mb-1.5">{rule.description}</p>
-                      <pre className="overflow-x-auto rounded bg-slate-50 p-2 text-[11px] text-slate-700">
-                        {JSON.stringify(rule.value, null, 2)}
-                      </pre>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            )}
-          </Card>
-        </div>
-      )}
 
       {tab === 'users' && <Users />}
 

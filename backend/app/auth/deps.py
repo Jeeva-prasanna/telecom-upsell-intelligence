@@ -38,8 +38,8 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
     ],
     ANALYST: [
         "dashboard:view", "customers:view", "predict:run", "explain:view",
-        "outreach:view", "outreach:record", "upload:data", "quality:view",
-        "model:view", "reports:view", "reports:generate",
+        "upload:data", "quality:view", "model:view", "reports:view",
+        "reports:generate",
     ],
     EMPLOYEE: [
         "dashboard:view", "customers:view", "predict:run", "explain:view",
@@ -57,7 +57,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
 ROLE_NAVIGATION: dict[str, list[str]] = {
     ADMIN: ["dashboard", "prediction", "high-potential", "outreach", "explorer",
             "bulk-upload", "data-quality", "model-performance", "reports", "settings"],
-    ANALYST: ["dashboard", "prediction", "high-potential", "outreach", "explorer",
+    ANALYST: ["dashboard", "prediction", "high-potential", "explorer",
               "bulk-upload", "data-quality", "model-performance", "reports"],
     EMPLOYEE: ["dashboard", "prediction", "high-potential", "outreach", "explorer"],
     MANAGER: ["dashboard", "high-potential", "outreach", "explorer",

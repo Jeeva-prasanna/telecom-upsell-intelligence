@@ -8,7 +8,7 @@ from datetime import date, datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import case, func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.auth.deps import require_permissions, write_audit
 from app.config import settings
@@ -139,18 +139,101 @@ def download_report(report_id: int, format: str = "pdf",
 
     fmt = format.lower()
     if fmt == "excel":
-        return _excel_response(report)
+        return _excel_response(report, db)
     if fmt == "pdf":
         return _pdf_response(report)
     raise HTTPException(status_code=422, detail="Format must be 'pdf' or 'excel'.")
 
 
-def _excel_response(report: Report) -> StreamingResponse:
+def _excel_response(report: Report, db: Session) -> StreamingResponse:
     import pandas as pd
+    from openpyxl.styles import Font, PatternFill
+    from openpyxl.utils import get_column_letter
 
     data = report.payload or {}
+    assigned_user = aliased(User)
+    current_prediction = aliased(CustomerPrediction)
+    latest_prediction = (db.query(
+        CustomerPrediction.customer_id.label("customer_id"),
+        func.max(CustomerPrediction.id).label("prediction_id"),
+    ).filter(_current).group_by(CustomerPrediction.customer_id).subquery())
+    customer_rows = (db.query(
+        Customer.customer_id.label("Customer ID"),
+        Customer.phone_masked.label("Phone (masked)"),
+        Customer.segment.label("Segment"),
+        Customer.area_code.label("Area Code"),
+        Customer.account_length.label("Account Length"),
+        Customer.international_plan.label("International Plan"),
+        Customer.voice_mail_plan.label("Voice Mail Plan"),
+        Customer.total_mins.label("Total Minutes"),
+        Customer.total_calls.label("Total Calls"),
+        Customer.total_charge.label("Total Charge"),
+        Customer.custserv_calls.label("Service Calls"),
+        current_prediction.prediction_label.label("Prediction"),
+        current_prediction.upsell_probability.label("Upsell Probability"),
+        current_prediction.confidence.label("Confidence"),
+        current_prediction.opportunity_score.label("Opportunity Score"),
+        current_prediction.priority.label("Priority"),
+        current_prediction.churn_probability.label("Churn Probability"),
+        current_prediction.retention_status.label("Retention Status"),
+        current_prediction.recommended_offer.label("Recommended Offer"),
+        current_prediction.recommended_action.label("Recommended Action"),
+        current_prediction.recommendation_reason.label("Recommendation Reason"),
+        current_prediction.model_version.label("Model Version"),
+        assigned_user.full_name.label("Assigned To"),
+        ContactState.outreach_status.label("Outreach Status"),
+        ContactState.contact_count.label("Contact Count"),
+        ContactState.last_contact_date.label("Last Contact Date"),
+        ContactState.last_contact_result.label("Last Contact Result"),
+        ContactState.next_allowed_contact_date.label("Next Allowed Contact"),
+    ).join(latest_prediction, latest_prediction.c.customer_id == Customer.customer_id)
+     .join(current_prediction, current_prediction.id == latest_prediction.c.prediction_id)
+     .outerjoin(assigned_user, assigned_user.id == Customer.assigned_to)
+     .outerjoin(ContactState, ContactState.customer_id == Customer.customer_id)
+     .order_by(current_prediction.opportunity_score.desc()).all())
+
+    employee = aliased(User)
+    outreach_query = (db.query(
+        OutreachRecord.id.label("Outreach ID"),
+        OutreachRecord.customer_id.label("Customer ID"),
+        Customer.segment.label("Segment"),
+        employee.full_name.label("Employee"),
+        employee.username.label("Employee Username"),
+        OutreachRecord.status.label("Status"),
+        OutreachRecord.outcome.label("Outcome"),
+        OutreachRecord.channel.label("Channel"),
+        OutreachRecord.offer_presented.label("Offer Presented"),
+        OutreachRecord.notes.label("Notes"),
+        OutreachRecord.contacted_at.label("Contacted At"),
+        OutreachRecord.created_at.label("Recorded At"),
+    ).join(Customer, Customer.customer_id == OutreachRecord.customer_id)
+     .outerjoin(employee, employee.id == OutreachRecord.employee_id))
+    if report.period_start:
+        outreach_query = outreach_query.filter(
+            func.date(OutreachRecord.created_at) >= report.period_start)
+    if report.period_end:
+        outreach_query = outreach_query.filter(
+            func.date(OutreachRecord.created_at) <= report.period_end)
+    outreach_rows = outreach_query.order_by(OutreachRecord.created_at.desc()).all()
+
+    customers_df = pd.DataFrame([dict(row._mapping) for row in customer_rows])
+    outreach_df = pd.DataFrame([dict(row._mapping) for row in outreach_rows])
+    metadata_df = pd.DataFrame([
+        {"Field": "Report ID", "Value": report.id},
+        {"Field": "Title", "Value": report.title},
+        {"Field": "Report Type", "Value": report.report_type},
+        {"Field": "Report Generated", "Value": str(report.created_at)},
+        {"Field": "Excel Exported", "Value": datetime.now(timezone.utc).isoformat()},
+        {"Field": "Period Start", "Value": str(report.period_start or "All time")},
+        {"Field": "Period End", "Value": str(report.period_end or "All time")},
+        {"Field": "Customer Detail Basis", "Value": "Current predictions at export time"},
+        {"Field": "Customer Rows", "Value": len(customer_rows)},
+        {"Field": "Outreach Rows", "Value": len(outreach_rows)},
+    ])
+
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        metadata_df.to_excel(writer, sheet_name="Report Info", index=False)
         pd.DataFrame([data.get("totals", {})]).T.reset_index().rename(
             columns={"index": "Metric", 0: "Value"}
         ).to_excel(writer, sheet_name="Summary", index=False)
@@ -166,6 +249,37 @@ def _excel_response(report: Report) -> StreamingResponse:
             {"target": "upsell", **(perf.get("upsell") or {})},
             {"target": "retention", **(perf.get("retention") or {})},
         ]).to_excel(writer, sheet_name="Model", index=False)
+        customers_df.to_excel(writer, sheet_name="Customer Opportunities", index=False)
+        outreach_df.to_excel(writer, sheet_name="Outreach History", index=False)
+
+        header_fill = PatternFill("solid", fgColor="1E293B")
+        for worksheet in writer.book.worksheets:
+            worksheet.freeze_panes = "A2"
+            worksheet.auto_filter.ref = worksheet.dimensions
+            for cell in worksheet[1]:
+                cell.fill = header_fill
+                cell.font = Font(color="FFFFFF", bold=True)
+            for column_cells in worksheet.columns:
+                letter = get_column_letter(column_cells[0].column)
+                longest = max((len(str(cell.value or "")) for cell in column_cells), default=0)
+                worksheet.column_dimensions[letter].width = min(max(longest + 2, 12), 45)
+
+        customer_sheet = writer.book["Customer Opportunities"]
+        customer_headers = {cell.value: cell.column for cell in customer_sheet[1]}
+        for name in ("Upsell Probability", "Churn Probability"):
+            column = customer_headers.get(name)
+            if column:
+                for cells in customer_sheet.iter_cols(min_col=column, max_col=column,
+                                                       min_row=2):
+                    for cell in cells:
+                        cell.number_format = "0.00%"
+        for name in ("Last Contact Date", "Next Allowed Contact"):
+            column = customer_headers.get(name)
+            if column:
+                for cells in customer_sheet.iter_cols(min_col=column, max_col=column,
+                                                       min_row=2):
+                    for cell in cells:
+                        cell.number_format = "yyyy-mm-dd hh:mm"
     buffer.seek(0)
     filename = f"report_{report.id}.xlsx"
     return StreamingResponse(

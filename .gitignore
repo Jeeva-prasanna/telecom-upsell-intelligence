@@ -1,16 +1,37 @@
-backend/.env
-backend/.venv/
-backend/__pycache__/
+# Secrets - never commit
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Database
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Runtime storage
 backend/storage/uploads/*
 backend/storage/results/*
-!backend/storage/uploads/.gitkeep
-!backend/storage/results/.gitkeep
-frontend/node_modules/
-frontend/dist/
-*.db
-*.db-shm
-*.db-wal
+!backend/storage/**/.gitkeep
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
 *.log
-.env
-.venv/
-__pycache__/
